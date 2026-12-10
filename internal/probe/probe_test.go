@@ -3,6 +3,9 @@ package probe
 import (
 	"context"
 	"net"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -74,5 +77,20 @@ func TestLocalDNS(t *testing.T) {
 		r:=query(ctx,tc.name,tc.typ,pc.LocalAddr().String(),time.Second)
 		if r.Status!=tc.status {t.Errorf("%s: %s (%s)",tc.name,r.Status,r.Error)}
 		if tc.status=="ok" && (len(r.Records)!=1||!strings.Contains(r.Records[0],"192.0.2.1")) {t.Fatal("missing answer")}
+	}
+}
+
+func TestLocalUntrustedTLS(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Error("Certificate inspection must not send application requests")
+	}))
+	defer server.Close()
+	host, portString, err := net.SplitHostPort(server.Listener.Addr().String())
+	if err != nil { t.Fatal(err) }
+	port, err := strconv.Atoi(portString)
+	if err != nil { t.Fatal(err) }
+	result := inspectTLS(context.Background(), host, port, 3*time.Second)
+	if result.Status != "invalid" || result.Trusted || result.NotAfter == "" {
+		t.Fatalf("Expected an inspected but untrusted certificate: %+v", result)
 	}
 }
