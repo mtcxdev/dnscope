@@ -18,6 +18,7 @@ const version = "0.1.0-dev"
 
 func usage(w io.Writer) {
 	fmt.Fprintln(w, "DNScope — inspect DNS, TLS and mail configuration")
+	fmt.Fprintln(w, "Optional support: https://github.com/sponsors/mtcxdev")
 	fmt.Fprintln(w, "Usage: dnscope <lookup|inspect|compare|reverse|tls|mail> <domain-or-ip> [options]")
 	fmt.Fprintln(w, "Options: --type A --resolver 1.1.1.1 --timeout 5s --selector default --port 443 --json")
 	fmt.Fprintln(w, "Use --resolvers 1.1.1.1,8.8.8.8,9.9.9.9 for compare.")

@@ -2,7 +2,27 @@
 
 See beyond the domain. A lightweight CLI for DNS, TLS and mail record diagnostics.
 
-**Status:** initial implementation under review, not released.
+**Status:** source implementation on main; registry or binary release not implied.
+
+## Architecture
+
+**Runtime:** Go network diagnostic CLI.
+
+`cmd/dnscope` parses commands; `internal/probe/dns.go` sends DNS queries, `tls.go` inspects certificates, and `report.go` builds results. DNS uses UDP and TCP fallback; TLS uses the system resolver. No hosted backend.
+
+## Capabilities
+
+Inspect DNS records, compare resolvers, diagnose mail DNS, verify TLS certificate details and perform reverse lookups.
+
+## Get started
+
+```sh
+git clone https://github.com/mtcxdev/dnscope.git
+cd dnscope
+go mod download
+go build -o dnscope ./cmd/dnscope
+./dnscope inspect example.com
+```
 
 ## Build from source
 
@@ -36,6 +56,10 @@ Timeout is 5s per query/connection by default, configurable up to 30s. Exit code
 
 ## Development
 
-CI runs tests (including a local DNS fixture), race detection, vet and build. A manual workflow checks cross-platform compilation without retaining artifacts. The Go module checksum file must be generated and reviewed before release. Live TLS tests, compilation and CI verification remain pending.
+CI runs tests (including a local DNS fixture), race detection, vet and build. A manual workflow checks cross-platform compilation without retaining artifacts. The Go module checksum file must be generated and reviewed before release. Hosted race tests, vet and build have passed. Live TLS validation remains pending.
 
 MIT licensed.
+
+## Support development
+
+This project is MIT licensed. All implemented functionality is available without a donation, paid tier or license check. If it helps you, consider [sponsoring mtcxdev on GitHub](https://github.com/sponsors/mtcxdev) to support maintenance, documentation and future improvements. Sponsorship is entirely optional.
